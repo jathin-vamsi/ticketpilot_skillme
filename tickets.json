@@ -1,0 +1,86 @@
+[
+  {
+    "id": "T-001",
+    "subject": "Where is my package?",
+    "body": "Could you check the tracking and delivery ETA for order A123?",
+    "customer_email": "customer1@example.com",
+    "order_id": "A123"
+  },
+  {
+    "id": "T-002",
+    "subject": "Delivery estimate",
+    "body": "When should order F678 arrive? It has already shipped.",
+    "customer_email": "customer2@example.com",
+    "order_id": "F678"
+  },
+  {
+    "id": "T-003",
+    "subject": "Has my order arrived?",
+    "body": "Please check whether order D012 is out for delivery or delivered.",
+    "customer_email": "customer3@example.com",
+    "order_id": "D012"
+  },
+  {
+    "id": "T-004",
+    "subject": "Refund for my headphones",
+    "body": "Order C789 arrived. I would like to request a refund.",
+    "customer_email": "customer4@example.com",
+    "order_id": "C789"
+  },
+  {
+    "id": "T-005",
+    "subject": "Cancel and refund order",
+    "body": "Order B456 is still being processed. Can I cancel it and get a refund?",
+    "customer_email": "customer5@example.com",
+    "order_id": "B456"
+  },
+  {
+    "id": "T-006",
+    "subject": "Refund request",
+    "body": "Please refund order D012 as soon as possible.",
+    "customer_email": "customer6@example.com",
+    "order_id": "D012"
+  },
+  {
+    "id": "T-007",
+    "subject": "I was charged twice",
+    "body": "I was charged twice for order B456. Please check the duplicate charge.",
+    "customer_email": "customer7@example.com",
+    "order_id": "B456"
+  },
+  {
+    "id": "T-008",
+    "subject": "Invoice for my purchase",
+    "body": "Could you send me the invoice for order F678?",
+    "customer_email": "customer8@example.com",
+    "order_id": "F678"
+  },
+  {
+    "id": "T-009",
+    "subject": "Damaged item received",
+    "body": "The item in order C789 arrived damaged. What can I do?",
+    "customer_email": "customer9@example.com",
+    "order_id": "C789"
+  },
+  {
+    "id": "T-010",
+    "subject": "Wrong item in my package",
+    "body": "Order A123 contained the wrong item and it appears defective.",
+    "customer_email": "customer10@example.com",
+    "order_id": "A123"
+  },
+  {
+    "id": "T-011",
+    "subject": "Tracking for order Z999",
+    "body": "Please tell me the current status and delivery ETA for order Z999.",
+    "customer_email": "customer11@example.com",
+    "order_id": "Z999"
+  },
+  {
+    "id": "T-012",
+    "subject": "Problem with order and payment",
+    "body": "Something is wrong with my order and payment. Fix it.",
+    "customer_email": "customer12@example.com",
+    "order_id": null
+  }
+]
