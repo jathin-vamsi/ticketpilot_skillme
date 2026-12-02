@@ -1,0 +1,26 @@
+POLICY_ID: shipping_policy
+VERSION: 1.0
+EFFECTIVE_DATE: 2026-12-01
+
+## tracking-and-eta | Tracking updates and delivery estimates
+The order system's current tracking status and estimated delivery date are the
+only approved sources for an individual shipment's status and ETA. An ETA is
+an estimate, not a guaranteed delivery deadline. Do not invent a delivery
+date, carrier update, or promise that a package will arrive by a particular
+time. If tracking has not changed, explain only the recorded status and offer
+to check again or escalate when the customer reports a delivery problem.
+
+## delayed-shipments | Delayed or stalled shipments
+When a shipment is past its recorded ETA or tracking has not updated for more
+than three business days, acknowledge the delay and refer the case to support
+for carrier review. Do not promise compensation, a replacement, a new ETA, or
+a refund unless the order system or an applicable policy explicitly confirms
+it. For a package marked delivered but not received, ask the customer to check
+the delivery location and escalate for a delivery investigation.
+
+## in-transit-requests | Requests while an order is in transit
+An order marked shipped or out for delivery remains in transit until delivery
+is confirmed. Do not state that it was delivered or cancelled based only on an
+ETA. For refund or cancellation questions during transit, retrieve the refund
+policy as well and explain the applicable next step without promising an
+in-transit refund. Escalate if the tracking record is missing or contradictory.

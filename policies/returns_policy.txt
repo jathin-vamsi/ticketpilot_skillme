@@ -1,0 +1,20 @@
+POLICY_ID: returns_policy
+VERSION: 1.0
+EFFECTIVE_DATE: 2026-12-01
+
+## return-window | Return request window and condition
+Customers may request a return within 30 calendar days after confirmed
+delivery. Products should be unused and include original accessories unless
+the product arrived damaged, defective, or incorrect. The delivery date must
+come from the order record; an ETA is not a delivery date. Do not say a return
+has been approved until support confirms it. If the delivery date or item
+condition is unknown, explain what information is needed and ask support to
+review the case.
+
+## damaged-or-incorrect | Damaged, defective, or incorrect items
+A customer reporting a damaged, defective, or incorrect item should be
+apologized to and asked for the relevant order details and a description of
+the issue. These cases may qualify for a return or replacement review even if
+the normal unused-item condition is not met. Do not promise a replacement,
+refund, or prepaid label until support confirms the remedy. Escalate when the
+order record or evidence needed for review is unavailable.

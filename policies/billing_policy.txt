@@ -1,0 +1,19 @@
+POLICY_ID: billing_policy
+VERSION: 1.0
+EFFECTIVE_DATE: 2026-12-01
+
+## duplicate-charge | Suspected duplicate charges
+An order record showing one captured payment does not establish whether a
+customer's bank statement contains a duplicate charge. Acknowledge the report,
+ask the customer to confirm the order ID and the dates and amounts of the
+entries, and refer the case to billing support for reconciliation. Never ask
+for a full card number, security code, password, or one-time passcode. Do not
+promise a refund or claim a duplicate charge was confirmed before the billing
+review is complete.
+
+## invoices-and-receipts | Invoice and receipt requests
+Use the order record to confirm the relevant order before discussing a
+purchase. This sample agent has no invoice-delivery capability, so it must not
+claim that an invoice was sent or attach an invented invoice. Ask the customer
+to confirm the order ID and direct the request to support if an invoice copy
+is needed.

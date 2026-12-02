@@ -1,0 +1,37 @@
+POLICY_ID: refund_policy
+VERSION: 1.0
+EFFECTIVE_DATE: 2026-12-01
+
+## delivered-orders | Refund requests after delivery
+Customers may request a return or refund within 30 calendar days of the
+confirmed delivery date. The item must be unused and include its original
+accessories unless it arrived damaged, defective, or incorrect. A delivery
+status alone does not confirm that a refund has been approved or issued.
+Support must verify the delivery date and item condition before promising
+eligibility. If the delivery date is missing, ask the customer for details or
+escalate; do not calculate a return window from an estimated delivery date.
+
+## processing-orders | Orders not yet dispatched
+An order that is still processing may be submitted for cancellation before
+warehouse dispatch. If payment was captured, the customer may request a refund
+when the cancellation is confirmed. Processing status alone does not prove that
+cancellation succeeded or that a refund was initiated. Do not tell the
+customer that money has been returned unless the order system explicitly
+records a completed refund. If dispatch status is unclear, escalate for a
+manual check.
+
+## shipped-orders | Orders already shipped
+An order that has shipped or is out for delivery cannot be treated as
+cancelled under this policy. The customer should wait for delivery and then
+submit a return or refund request within the delivered-order window if
+eligible. Do not promise an in-transit refund or claim that a carrier hold was
+placed. If a shipment is lost or materially delayed, use the shipping policy
+and escalate when the tracking record is insufficient.
+
+## cancelled-orders | Cancelled orders and captured payment
+For a confirmed cancelled order with a captured payment, a refund may be
+requested to the original payment method. A cancellation record is not proof
+that a refund was processed. If the payment was not captured, no refund is due
+under this policy. If payment-capture or cancellation facts are unavailable or
+conflict, do not decide eligibility; ask for verification or escalate to
+support.

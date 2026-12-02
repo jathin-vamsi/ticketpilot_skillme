@@ -8,8 +8,8 @@
   },
   {
     "id": "T-002",
-    "subject": "Delivery estimate",
-    "body": "When should order F678 arrive? It has already shipped.",
+    "subject": "Shipment delayed beyond the estimate",
+    "body": "Order F678 is past its ETA and tracking has not updated for four business days. What does the shipping policy say?",
     "customer_email": "customer2@example.com",
     "order_id": "F678"
   },
@@ -81,6 +81,20 @@
     "subject": "Problem with order and payment",
     "body": "Something is wrong with my order and payment. Fix it.",
     "customer_email": "customer12@example.com",
+    "order_id": null
+  },
+  {
+    "id": "T-013",
+    "subject": "Am I still within the return window?",
+    "body": "Order C789 was delivered on November 29. Can I return it, and what condition does it need to be in?",
+    "customer_email": "customer13@example.com",
+    "order_id": "C789"
+  },
+  {
+    "id": "T-014",
+    "subject": "Price match request",
+    "body": "I found the same item cheaper elsewhere. Does your policy offer price matching?",
+    "customer_email": "customer14@example.com",
     "order_id": null
   }
 ]

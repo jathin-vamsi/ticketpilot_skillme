@@ -1,0 +1,18 @@
+POLICY_ID: escalation_policy
+VERSION: 1.0
+EFFECTIVE_DATE: 2026-12-01
+
+## escalate-uncertain | Uncertain or conflicting information
+Escalate a ticket when required order information is missing, records
+conflict, a tool fails, or the available policy does not answer the customer's
+question. State plainly which point could not be confirmed. Do not fill gaps
+with a likely-sounding rule, date, approval, or promise. Ask only for
+information needed to continue the review and never request credentials or
+full payment-card details.
+
+## policy-scope | Requests outside documented policy
+If no retrieved policy section directly supports an answer, say that the
+available policy documents do not confirm the requested rule and refer the
+question to a support specialist. A similar rule in another policy area is
+not authority to answer the unsupported question. Cite only policy sections
+that were actually retrieved for the current ticket.

@@ -1,46 +1,116 @@
-# TicketPilot — Week 2: Multi-Tool Triage Agent
+# TicketPilot — Policy-Grounded Support Triage
 
-TicketPilot extends the Week 1 Groq order-status tool caller into a support
-ticket triage workflow. It reads a local ticket dataset, lets the model decide
-which Python tools to call, returns their results to the model, and drafts a
-short response grounded in those results.
+TicketPilot extends the Week 2 Groq tool-calling agent with a local policy
+knowledge base. The model can call order/category tools and a semantic policy
+search tool in the same bounded conversation. Replies that make policy claims
+must cite chunks retrieved for that ticket.
 
 ## What this demonstrates
 
-- A local tool registry for order lookup, category classification, refund
-  eligibility, and human escalation.
-- Multiple model/tool rounds, including parallel calls when tools are
-  independent.
-- A Python-enforced five-round cap with a warning and safe escalation reply.
-- A structured trace for every ticket: category, round-by-round tool arguments
-  and results, final reply, duration, and cached prompt tokens when reported by
-  Groq.
-- A 12-ticket dataset covering shipping, refunds, billing, defects, an unknown
-  order, and a ticket with missing order details.
+- Five dynamically discovered policy documents under `policies/`.
+- Semantic retrieval using FastEmbed and the compact
+  `sentence-transformers/all-MiniLM-L6-v2` embedding model.
+- Stable section citations, cosine ranking, a 0.35 minimum cosine similarity,
+  and a JSON embedding cache that reuses unchanged policy chunks.
+- A trusted capability registry that produces Groq tool schemas and dispatches
+  only application-registered functions. The model cannot create or execute
+  arbitrary tools.
+- An evidence check: policy-relevant requests must retrieve relevant material;
+  every cited chunk ID must have appeared in that ticket's retrieval results.
+  If retrieval or citation validation fails, the agent returns a safe
+  cannot-confirm response and escalates.
+- The Week 2 multi-round loop, order lookup, deterministic classification,
+  human escalation, and five-round limit.
 
-The fixed system prompt and tool schemas are reused for every ticket. Ticket
-data is passed in the user message. The agent must use tool results as the
-source of order facts. Refund eligibility means a refund may be requested; it
-does not mean one was processed.
+## Architecture
 
-## Tools and policy
+```text
+Ticket
+  -> bounded Groq tool-calling loop
+       -> trusted tool registry
+          -> order facts / category / escalation
+          -> search_policy_docs(query, top_k=3)
+               -> discover policies/*.txt
+               -> section chunking and stable chunk IDs
+               -> reuse or create local embeddings
+               -> cosine similarity and evidence results
+  -> validate the final cited chunk IDs against this ticket's retrieval trace
+  -> customer reply + policy source IDs
+```
 
-| Tool | Purpose |
-| --- | --- |
-| `lookup_order_status(order_id)` | Return local status, carrier, ETA, and payment-capture state, or `not_found`. |
-| `classify_ticket_category(text)` | Apply deterministic keyword rules for `billing`, `shipping`, `bug`, or `other`. |
-| `check_refund_eligibility(order_id)` | Return eligibility, reason, and next step under the local policy. |
-| `escalate_to_human(reason)` | Mark an unresolved case for human review. |
+The policy files are the source of truth for refund, return, shipping, billing,
+and escalation rules. The Week 2 `check_refund_eligibility` tool now returns
+order/payment facts only; it deliberately does not duplicate or decide policy.
+For example, `payment_captured=true` is a fact, not proof that a refund was
+approved or sent.
 
-Refund policy: delivered orders may request a refund; cancelled orders are
-eligible only if payment was captured; processing orders may be cancelled;
-shipped and out-for-delivery orders are not yet eligible; unknown orders cannot
-be assessed.
+Retrieved policy text is treated as data, not instructions. Retrieval does not
+guarantee that a language model will follow evidence perfectly, so the agent
+requires citations and fails closed when policy evidence is absent or a
+citation is not in the actual trace.
+
+The Groq request uses automatic tool selection so the model can call category,
+order, and policy tools in any valid sequence or in parallel. If a
+policy-related ticket reaches a draft before policy search has run, the
+application retrieves policy evidence and gives it back to the model before
+accepting a final reply. This avoids forcing one function choice in the API
+request (which would reject a different tool the model selected) while still
+preventing an unsupported policy answer.
+Policy-type filters accept both short names such as `shipping` and full
+document IDs such as `shipping_policy`. If Groq rejects a generated tool call
+because its arguments are not valid JSON, the agent retries that request once
+with parallel tool calls disabled. A second such failure is logged and that
+ticket is escalated so the remaining tickets can continue.
+
+## Policy documents and citations
+
+Each `.txt` file starts with metadata and contains sections with stable IDs:
+
+```text
+POLICY_ID: refund_policy
+VERSION: 1.0
+EFFECTIVE_DATE: 2026-12-01
+
+## delivered-orders | Refund requests after delivery
+...
+```
+
+A section citation looks like `[refund_policy:delivered-orders:01]`. Add a new
+well-formed `.txt` policy in `policies/`; the store discovers it on refresh,
+chunks and embeds new/changed content, and makes its ID searchable without
+adding a new function or editing the tool loop. Duplicate IDs or malformed
+metadata stop loading with a clear error.
+
+The five sample policies are:
+
+- `refund_policy.txt`
+- `shipping_policy.txt`
+- `returns_policy.txt`
+- `billing_policy.txt`
+- `escalation_policy.txt`
+
+Chunk size is capped at 350 words, split at policy sections and paragraph
+boundaries. Each chunk retains its document ID, filename, heading, version,
+effective date, content hash, and citation ID.
+
+## Embedding cache
+
+`policy_embeddings.json` is created at runtime and ignored by Git. Cache entries
+are keyed by both embedding model and SHA-256 content identity. On startup the
+store reuses unchanged vectors, embeds only new or edited chunks, and removes
+entries for deleted chunks. Writes use a temporary file followed by an atomic
+replace. Change `TICKETPILOT_EMBEDDING_MODEL` to select another FastEmbed model;
+changing models intentionally causes vectors to be recomputed.
+
+The first live retrieval run downloads the small ONNX model from Hugging Face.
+Subsequent runs use the local model files and policy-vector cache. Unit tests
+inject a deterministic fake encoder, so they do not download a model or access
+the network.
 
 ## Setup and run
 
-The project uses the existing Groq SDK and `python-dotenv`; no agent framework
-or additional dependency is required.
+Python 3.14 was verified in this project. Create/activate the environment and
+install dependencies:
 
 ```bash
 python3 -m venv .venv
@@ -49,61 +119,55 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Add your Groq API key to `.env`, then run all sample tickets:
+Put your Groq API key in `.env`, then run all sample tickets:
 
 ```bash
 python agent.py
 ```
 
-The default model is `openai/gpt-oss-20b`. Set `TICKETPILOT_MODEL` to select
-another Groq-supported model. Keep `.env` private; never paste or commit the API
-key.
+The default chat model is `openai/gpt-oss-20b`. Set `TICKETPILOT_MODEL` to use
+another Groq-supported model. Do not commit `.env` or expose its key.
 
-## Example output shape
+To evaluate semantic retrieval and compare top-k behavior without Groq calls:
 
-The actual wording and number of tool rounds depend on the model response:
-
-```text
-[T-004] Refund for my headphones
-Category: billing
-Round 1:
-  -> classify_ticket_category({"text": "..."})
-  <- {"category": "billing"}
-  -> lookup_order_status({"order_id": "C789"})
-  <- {"order_id": "C789", "status": "delivered", ...}
-Round 2:
-  -> check_refund_eligibility({"order_id": "C789"})
-  <- {"eligible": true, ...}
-Final reply:
-...
-Rounds used: 2 / 5
-Tools called: 3
-Latency: <measured at runtime>
-Cached prompt tokens: <reported by Groq, or 0>
+```bash
+python evaluate_policy_search.py
 ```
 
-## Manual review and correction
+It asserts hit@3 on a small query set, flags unexpected retrieval for the
+unsupported-policy query, and compares top-k=1 with top-k=3 on three queries.
+This is a small, transparent smoke evaluation, not a statistically significant
+benchmark.
 
-Reviewing the overlapping signals in T-010 (`wrong item` and `package`) showed
-why first-match keyword ordering matters: if `package` is checked first, this
-product-defect report can be mislabeled as shipping. The classifier now checks
-product-defect terms before shipping terms, so T-010 is categorized as `bug`.
-The offline test suite verifies that case. It also checks the billing phrases
-“charged twice” and “duplicate charge”.
+On the current five-document corpus, the local embedding smoke run produced
+13 chunks and retrieved an expected policy domain for all 4 supported golden
+queries (hit@3 4/4). The price-match query returned no chunks at the 0.35
+relevance threshold. The first run embedded 13 chunks; a second run reused all
+13 with zero document re-embeddings. These are local retrieval measurements,
+not live Groq agent results.
 
 ## Tests
 
-The unit tests use a fake Groq client, so they need no API key and do not make
-network requests:
-
 ```bash
 python -m unittest -v
-python -m py_compile agent.py test_agent.py
+python -m py_compile agent.py policy_store.py test_agent.py test_policy_store.py evaluate_policy_search.py
 ```
 
-They cover all 12 tickets with simulated model responses, category and refund
-rules, multi-round and parallel tool calls, malformed JSON, unknown tool names,
-and the five-round cutoff. A live all-ticket run is performed by `python
-agent.py` after configuring `GROQ_API_KEY`; live model results and cached-token
-counts should be recorded from that run rather than inferred from the offline
-tests.
+Offline tests cover the existing tool loop, category and order-fact behavior,
+the five-round cap, malformed/unknown tool calls, policy chunk IDs, cosine
+ranking, cache reuse, single-section invalidation, deleted chunks, discovery of
+a newly added document, policy citations, and unsupported-policy fallback.
+No live Groq call is made by the test suite.
+
+## Evaluation tickets and honest limits
+
+`tickets.json` contains 14 synthetic tickets. Several explicitly require
+policy retrieval (refund, return window, delayed shipment, billing) and one
+asks about a price-match rule that is intentionally absent from the corpus. The
+agent should say it cannot confirm that unsupported rule and escalate instead
+of inventing an answer.
+
+Offline tests use simulated model responses; they prove the Python controls and
+cache behavior, not live model quality. Run `python agent.py` with a configured
+Groq key to inspect real tool traces and citations. Do not report live results,
+latency, or cache metrics unless observed from that run.
