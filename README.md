@@ -89,6 +89,16 @@ The five sample policies are:
 - `billing_policy.txt`
 - `escalation_policy.txt`
 
+To inspect the corpus without starting retrieval or loading the embedding
+model, run:
+
+```bash
+python inspect_policies.py
+```
+
+The inventory lists each document's ID, version, effective date, section count,
+and chunk count. Pass `--policy-dir` to inspect another policy directory.
+
 Chunk size is capped at 350 words, split at policy sections and paragraph
 boundaries. Each chunk retains its document ID, filename, heading, version,
 effective date, content hash, and citation ID.
