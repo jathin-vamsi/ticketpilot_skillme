@@ -4,6 +4,7 @@ TicketPilot extends the Week 2 Groq tool-calling agent with a local policy
 knowledge base. The model can call order/category tools and a semantic policy
 search tool in the same bounded conversation. Replies that make policy claims
 must cite chunks retrieved for that ticket.
+This project is for improving my skills.
 
 ## What this demonstrates
 
